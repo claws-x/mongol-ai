@@ -1,4 +1,4 @@
-import { decodeDraft, draftOutput, replaceDraftPart } from "../core/continuous_input.mjs?v=2";
+import { decodeDraft, draftOutput, inputLexiconStats, replaceDraftPart } from "../core/continuous_input.mjs?v=3";
 
 const draft = document.querySelector("#draft");
 const preview = document.querySelector("#preview");
@@ -19,6 +19,7 @@ const includeText = document.querySelector("#trial-include-text");
 let composing = false;
 let selectionHistory = [];
 let trial = null;
+document.querySelector("#lexicon-count").textContent = `试验词库包含 ${inputLexiconStats.outputForms} 个可达词形。`;
 
 function currentParts() {
     return decodeDraft(draft.value, { literal: mode.value === "literal" });
@@ -86,12 +87,14 @@ function render() {
         for (const candidate of part.candidates) {
             const button = document.createElement("button");
             button.type = "button";
-            button.setAttribute("aria-label", `${candidate.gloss}（${part.input}）`);
             const glyph = document.createElement("span");
             glyph.lang = "mn-Mong";
             glyph.setAttribute("data-mongol-vertical", "");
             glyph.textContent = candidate.text;
-            button.append(glyph, candidate.gloss);
+            const gloss = document.createElement("span");
+            if (candidate.glossLang) gloss.lang = candidate.glossLang;
+            gloss.textContent = candidate.gloss;
+            button.append(glyph, " ", gloss);
             button.addEventListener("click", () => selectCandidate(part, candidate));
             group.append(button);
         }
@@ -180,7 +183,7 @@ trialFinish.addEventListener("click", () => {
     if (!trial || !activationReady(parts)) return;
     const text = draftOutput(parts);
     const record = {
-        version: "2",
+        version: "3",
         task: trial.task,
         tool: trial.tool,
         elapsedMs: Math.round(performance.now() - trial.start),

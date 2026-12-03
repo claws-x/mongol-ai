@@ -1,6 +1,12 @@
 # 传统蒙古文连续输入试验
 
-与 S2.2 并行。网页入口为 [连续输入试验](../../input/index.html)。试验一使用 16 个词条，接受普通键盘输入和直接粘贴的蒙古文。词表包含仓库 Python 原型中的演示词，以及 Unicode 17 第 13 章图 13-10 的 qana 对照。S2.2 仍负责项目字形。试验网页的预览由浏览器和现有 Noto 字体绘制。
+与 S2.2 并行。网页入口为 [连续输入试验](../../input/index.html)。第 3 版有 236 个可达蒙古文词形、364 个键入别名。词表保留第一版的键入规则，新增 Gege 人工整理层。键入带空格的句子会逐词解析，连打时可以确认整句分词。当前句境排序只覆盖已记录的 qana 用例，依然需要用户选择。预览使用浏览器和现有 Noto 字体。
+
+## 词库来源与可重现构建
+
+导入 [Gege 手工整理层](https://github.com/gege-mn/gege-converter/blob/20fb6b8c33988dd3bb683c7eae14ae3c60bc8197/src/data/lexicon.ts) 的 236 行，保留 [MIT 声明](../../data/input/LICENSE-Gege.txt)。原项目对两个批量派生词库的再分发另有说明，本次导入限于手工整理层。机械转换使用 `@gege-mn/mongol-bichig@0.5.0`，压缩包 SHA-256 为 `02eb32877b1487a124d9aee77420aa598fc2ca40133458dab7003c11246ed902`。导入器核对上游词表哈希。原有别名优先保留，以免同键在升级时立即更换原码。外部词条里的正字法异文仍需分开评估。
+
+下载固定版本的词表与 npm 包后，可用 `node scripts/build_input_lexicon.mjs PATH/lexicon.ts PATH/package/dist/index.js` 重建数据。用 `node scripts/evaluate_continuous_input.mjs` 重放仓库历史短句。第 3 版有 8/53 与旧参考逐码位相同，旧版为 5/53。此数据含旧转写、重复短句和未审核参考，用于找词库缺口，不能据此估算真人准确率。
 
 ## 组织首轮真人试打
 
@@ -24,4 +30,14 @@
 - 提交文本按参考码位与允许变体评分。竖排方向和字形另记。
 - 按使用经验和词表覆盖分组，公布分母、未完成和弃用。第一次试验可用新人完成时间减半、覆盖内常用短句九成无需手选以及未知专名零自动替换作为挑战线。
 
-当前真人结果为零。代码测试覆盖连续输入、局部选择、未登录词保留和控制符往返。词频与整句上下文排序仍待真实输入数据支持。
+## 手机和读屏记录
+
+2026-12-03，iPhone 18 Pro 模拟器 iOS 27.2 Safari 打开 [浏览器测试页](../../tests/input-safari-smoke.html)。在 370 CSS px 框内，脚本输入验证连续分词、准确的 MVS、`vertical-lr`、撤销与页面宽度。macOS 27.2.1 Safari 的辅助功能树呈现输入框、候选词义、待处理状态和只读原文。VoiceOver 初始向导会话未能完成操作，未取得朗读结果。物理 iPhone、Android TalkBack、自然触屏操作及真人试打还待安排。
+
+## 已找到的招募入口
+
+- [内蒙古大学蒙古学学院公开联络入口](https://mggzx.imu.edu.cn/info/1035/1424.htm)。请求学院转发，重点招募熟练 Onon MN 的写作者和能读传统蒙古文的新手。
+- [蒙古国立大学蒙古学研究课程](https://studymongolia.wwu.edu/mongoliaprograms)。请求课程联络方转发，面向蒙古国的习字者和西里尔键盘重度用户。
+- [蒙古国盲人联合会的公开渠道](https://mlsp.gov.mn/uploads/news/files/bc4a1c5724eec9fdea2676f9324ed621ab239435.pdf#page=120)。请求组织代转，邀请熟悉 iOS VoiceOver 或 Android TalkBack 的蒙古语用户；不索取组织会员名单。
+
+首轮分别观察熟练组、初学组和读屏组。邀请文本说明自愿参加、使用匿名题号、计时结果默认无正文。当前仅完成渠道核验和准备，真人结果为零。

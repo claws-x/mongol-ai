@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mongol AI browser smoke test</title>
+<style>body{font:17px system-ui;margin:1rem}p{overflow-wrap:anywhere}iframe{width:100%;height:36rem;border:0}</style>
+<h1>Input smoke test</h1>
+<p id="result" role="status">Running…</p>
+<iframe title="Input page under test"></iframe>
+<script type="module">
+    const frame = document.querySelector("iframe");
+    const result = document.querySelector("#result");
+    frame.addEventListener("load", () => {
+        try {
+            const doc = frame.contentDocument;
+            const view = frame.contentWindow;
+            const field = doc.querySelector("#draft");
+            const output = doc.querySelector("#output");
+            field.value = "sainbainauu";
+            field.dispatchEvent(new view.Event("input", { bubbles: true }));
+            const candidate = [...doc.querySelectorAll("#choices button")].find((button) =>
+                button.textContent.includes("sain baina uu"));
+            candidate.click();
+            if (output.value !== "ᠰᠠᠶᠢᠨ ᠪᠠᠶᠢᠨ\u180Eᠠ ᠤᠤ") throw Error("split or output mismatch");
+            if (view.getComputedStyle(doc.querySelector("#preview")).writingMode !== "vertical-lr") throw Error("not vertical-lr");
+            if (doc.documentElement.scrollWidth > view.innerWidth + 1) throw Error("page overflows viewport");
+            doc.querySelector("#undo").click();
+            if (field.value !== "sainbainauu" || !doc.querySelector("#copy").disabled) throw Error("undo mismatch");
+            field.blur();
+            result.textContent = `PASS · viewport ${view.innerWidth} CSS px · split, exact MVS, vertical-lr, undo · scripted input`;
+        } catch (error) {
+            result.textContent = `FAIL · ${error.message}`;
+        }
+        requestAnimationFrame(() => window.scrollTo(0, 0));
+    }, { once: true });
+    frame.src = "../input/index.html?smoke=3";
+</script>
+</html>

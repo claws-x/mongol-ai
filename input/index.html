@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mongol AI · 连续输入试验</title>
     <link rel="stylesheet" href="../core/mongolian_layout_engine.css">
-    <link rel="stylesheet" href="pilot.css?v=2">
-    <script type="module" src="pilot.mjs?v=2"></script>
+    <link rel="stylesheet" href="pilot.css?v=3">
+    <script type="module" src="pilot.mjs?v=3"></script>
 </head>
 <body>
     <main>
@@ -22,16 +22,17 @@
                 </select>
                 <label for="draft">输入草稿</label>
                 <textarea id="draft" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="practice keyboard-help" placeholder="sain baina uu"></textarea>
-                <p id="practice">试打 <code>sain baina uu</code>，或用 <code>qana</code> 练习选词。</p>
+                <p id="practice">试打 <code>sain baina uu</code>。连打 <code>sainbainauu</code> 时可以确认整句分词。</p>
                 <p id="keyboard-help">按 Tab 到待处理词，用 Enter 选择或返回修改。也可以用 Ctrl + Enter（Mac 用 ⌘ + Enter）直接跳到第一个待处理词或输出。</p>
                 <div id="choices"></div>
                 <button type="button" id="undo" disabled>撤销选词</button>
+                <a class="mobile-result" href="#output">查看可读原文</a>
             </section>
             <section>
                 <h2>竖排预览</h2>
                 <div class="preview-frame" aria-hidden="true"><div id="preview" data-mongol-vertical lang="mn-Mong"></div></div>
                 <p id="status" role="status">等待输入</p>
-                <p class="note">试验词表覆盖有限。预览使用浏览器与项目字体，可在字形实验室检查特殊变体。</p>
+                <p class="note"><span id="lexicon-count"></span> 预览使用浏览器与项目字体，可在字形实验室检查特殊变体。</p>
                 <label for="output">可读原文</label>
                 <textarea id="output" rows="3" lang="mn-Mong" readonly aria-describedby="output-help"></textarea>
                 <p id="output-help" class="note">可直接选取文字。网页复制受限时，也可以下载 UTF-8 文本。</p>

@@ -37,7 +37,11 @@ button [data-mongol-vertical] { display: inline-block; vertical-align: middle; m
 details { margin-top: 1.2rem; padding: .9rem; background: white; border-radius: .75rem; }
 summary { cursor: pointer; font-weight: 650; padding: .35rem; }
 .trial-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0; }
+.mobile-result { display: none; }
 @media (max-width: 44rem) {
     main { padding: 1rem; }
     .workspace { grid-template-columns: 1fr; }
+    h1 { font-size: 1.5rem; }
+    #draft { min-height: 5rem; height: 6rem; }
+    .mobile-result { display: inline-block; padding: .6rem .4rem; }
 }
