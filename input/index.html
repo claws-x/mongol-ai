@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mongol AI · 连续输入试验</title>
+    <link rel="stylesheet" href="../core/mongolian_layout_engine.css">
+    <link rel="stylesheet" href="pilot.css">
+    <script type="module" src="pilot.mjs?v=1"></script>
+</head>
+<body>
+    <main>
+        <nav><a href="../">Mongol AI</a> / <a href="../engine/">字形实验室</a></nav>
+        <h1>传统蒙古文连续输入</h1>
+        <p>用普通键盘连续输入，空格分词。遇到待选词可以直接修改拼写、选词，或粘贴传统蒙古文。</p>
+        <div class="workspace">
+            <section>
+                <label for="draft">输入草稿</label>
+                <textarea id="draft" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="practice" placeholder="sain baina uu"></textarea>
+                <p id="practice">试打 <code>sain baina uu</code>，或用 <code>qana</code> 练习选词。</p>
+                <div id="choices" aria-label="待处理的词"></div>
+                <button type="button" id="undo" disabled>撤销选词</button>
+            </section>
+            <section>
+                <h2>竖排预览</h2>
+                <div class="preview-frame"><div id="preview" data-mongol-vertical lang="mn-Mong"></div></div>
+                <p id="status" role="status">等待输入</p>
+                <p class="note">试验词表覆盖有限。预览使用浏览器与项目字体，可在字形实验室检查特殊变体。</p>
+                <button type="button" id="copy" disabled>复制蒙古文</button>
+            </section>
+        </div>
+        <noscript>请启用 JavaScript 后试打。</noscript>
+    </main>
+</body>
+</html>

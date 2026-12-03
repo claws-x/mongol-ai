@@ -17,6 +17,7 @@
 - [`demos/input/ai-chat.html`](demos/input/ai-chat.html) — 本地优先写作工作台与 Unicode 诊断 Alpha
 - [`knowledge/index.html`](knowledge/index.html) — 可追溯的传统蒙古文数字化科研知识库
 - [`engine/index.html`](engine/index.html) — 无损输入、确定性 HarfBuzz WASM 塑形与码位诊断实验室
+- [`input/index.html`](input/index.html) — 连续输入试验，真人对照方法见 [试验记录](docs/05-project/CONTINUOUS_INPUT_PILOT.md)
 
 确定性引擎逐码位保留输入，锁定 HarfBuzz 与字体哈希生成 SVG glyph path；未取得可靠映射的私有编码会被无损保存并阻止猜测转换。下一阶段在字体后端之上建立项目自己的 `semanticRole` 与几何规则；旧工作台仍保留在 [Labs](demos/README.md)，不再代表字形正确性承诺。
 

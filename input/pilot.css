@@ -1,0 +1,39 @@
+:root {
+    color-scheme: light;
+    font: 100%/1.55 system-ui, sans-serif;
+    color: #172439;
+    background: #f2f5f8;
+}
+body { margin: 0; }
+main { max-width: 64rem; margin: auto; padding: 1.5rem; }
+a { color: #1846a6; }
+h1 { margin-bottom: .25rem; }
+h2 { margin: 0 0 .6rem; font-size: 1.15rem; }
+.workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+section { background: white; border: 1px solid #cfdaea; border-radius: 1rem; padding: 1rem; }
+label { display: block; font-weight: 650; margin-bottom: .4rem; }
+textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    border: 1px solid #7185a3;
+    border-radius: .55rem;
+    padding: .65rem;
+    font: 1.1rem/1.5 system-ui, "Mongol AI Noto", sans-serif;
+}
+button { font: inherit; padding: .4rem .65rem; border: 1px solid #7185a3; border-radius: .5rem; background: #f0f4ff; color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .55; }
+#copy:not(:disabled) { background: #194db9; color: white; }
+:focus-visible { outline: 2px solid #215bd5; outline-offset: 2px; }
+.preview-frame { overflow: auto; background: #f5f7fa; border-radius: .6rem; }
+#preview { box-sizing: border-box; height: 14rem; min-width: 100%; padding: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.5rem; }
+button [data-mongol-vertical] { display: inline-block; vertical-align: middle; min-height: 2.7rem; margin-right: .35rem; }
+.choice { border-top: 1px solid #dce5f2; padding: .6rem 0; }
+.choice button { margin: .25rem .25rem .15rem 0; }
+.note, #practice { color: #43546c; font-size: .9rem; }
+@media (max-width: 44rem) {
+    main { padding: 1rem; }
+    .workspace { grid-template-columns: 1fr; }
+}
