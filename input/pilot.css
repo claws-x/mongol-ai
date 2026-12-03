@@ -26,7 +26,8 @@ textarea {
 button { font: inherit; min-height: 2.75rem; padding: .4rem .65rem; border: 1px solid #7185a3; border-radius: .5rem; background: #f0f4ff; color: inherit; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { opacity: .55; }
-#copy:not(:disabled) { background: #194db9; color: white; }
+#copy:not(:disabled), #commit:not(:disabled) { background: #194db9; color: white; }
+button + button { margin-bottom: .25rem; }
 :focus-visible { outline: 2px solid #215bd5; outline-offset: 2px; }
 .preview-frame { overflow: auto; background: #f5f7fa; border-radius: .6rem; }
 #preview { box-sizing: border-box; height: 14rem; min-width: 100%; padding: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.5rem; }

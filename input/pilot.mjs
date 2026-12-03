@@ -9,6 +9,8 @@ const status = document.querySelector("#status");
 const copy = document.querySelector("#copy");
 const undo = document.querySelector("#undo");
 const download = document.querySelector("#download");
+const commit = document.querySelector("#commit");
+const clearSaved = document.querySelector("#clear-saved");
 const taskId = document.querySelector("#task-id");
 const trialTool = document.querySelector("#trial-tool");
 const trialStart = document.querySelector("#trial-start");
@@ -19,6 +21,8 @@ const includeText = document.querySelector("#trial-include-text");
 let composing = false;
 let selectionHistory = [];
 let trial = null;
+let savedText = "";
+let copyableText = "";
 document.querySelector("#lexicon-count").textContent = `可输入 ${inputLexiconStats.outputForms.toLocaleString("zh-CN")} 个词形，其中 ${inputLexiconStats.corpusForms.toLocaleString("zh-CN")} 个来自公开语料。`;
 
 function currentParts() {
@@ -31,6 +35,20 @@ function announce(message) {
 
 function activationReady(parts) {
     return !composing && pending(parts).length === 0 && Boolean(draftOutput(parts).trim());
+}
+
+function withSaved(text) {
+    return savedText && text ? `${savedText}\n${text}` : savedText || text;
+}
+
+function renderOutput(parts) {
+    const ready = activationReady(parts);
+    copyableText = withSaved(ready ? draftOutput(parts) : "");
+    if (outputField.value !== copyableText) outputField.value = copyableText;
+    copy.disabled = download.disabled = !copyableText;
+    commit.disabled = Boolean(trial) || !ready;
+    clearSaved.disabled = !savedText;
+    trialFinish.disabled = !trial || !ready;
 }
 
 function downloadFile(name, mime, content) {
@@ -63,14 +81,13 @@ function render() {
     const parts = currentParts();
     const unresolved = pending(parts);
     const output = draftOutput(parts);
-    preview.textContent = output;
-    if (outputField.value !== output) outputField.value = output;
-    copy.disabled = download.disabled = !activationReady(parts);
-    trialFinish.disabled = !trial || !activationReady(parts);
+    preview.textContent = withSaved(output);
+    renderOutput(parts);
     undo.disabled = composing || selectionHistory.at(-1)?.after !== draft.value;
     announce(unresolved.length
-        ? `${unresolved.length} 个词待处理。草稿中保留了原拼写。`
-        : output.trim() ? "可以复制或下载原文" : "等待输入");
+        ? `${unresolved.length} 个词待处理。${savedText ? "待处理草稿暂不复制，已加入的正文仍可复制。" : "草稿中保留了原拼写。"}`
+        : output.trim() ? (trial ? "可以复制，或结束本轮并下载记录。" : "可以直接复制，或加入正文后继续写。")
+            : savedText ? "正文已保留，可复制或继续输入。" : "等待输入");
     choices.replaceChildren(...unresolved.map((part) => {
         const group = document.createElement("fieldset");
         group.className = "choice";
@@ -105,7 +122,8 @@ function render() {
 draft.addEventListener("compositionstart", () => {
     composing = true;
     choices.replaceChildren();
-    copy.disabled = download.disabled = trialFinish.disabled = true;
+    preview.textContent = savedText;
+    renderOutput([]);
     undo.disabled = true;
 });
 draft.addEventListener("compositionend", () => {
@@ -132,12 +150,32 @@ undo.addEventListener("click", () => {
     draft.setSelectionRange(last.start, last.end);
     render();
 });
-copy.addEventListener("click", async () => {
+commit.addEventListener("click", () => {
     const parts = currentParts();
-    if (!activationReady(parts)) return;
+    if (trial || !activationReady(parts)) return;
+    savedText = withSaved(draftOutput(parts));
+    draft.value = "";
+    selectionHistory = [];
+    draft.focus();
+    render();
+    announce("已加入正文。可以继续写，或复制正文。");
+});
+clearSaved.addEventListener("click", () => {
+    if (!savedText || !window.confirm("清空已加入的正文？当前输入草稿不会被删除。")) return;
+    savedText = "";
+    if (composing) {
+        preview.textContent = "";
+        renderOutput([]);
+    } else render();
+    draft.focus();
+    announce("已清空正文，当前草稿未改动。");
+});
+copy.addEventListener("click", async () => {
+    const text = copyableText;
+    if (!text) return;
     try {
-        await navigator.clipboard.writeText(draftOutput(parts));
-        announce("已复制原文");
+        await navigator.clipboard.writeText(text);
+        announce("已复制正文。");
     } catch {
         outputField.focus();
         outputField.select();
@@ -145,8 +183,7 @@ copy.addEventListener("click", async () => {
     }
 });
 download.addEventListener("click", () => {
-    const parts = currentParts();
-    if (activationReady(parts)) downloadFile("mongol-text.txt", "text/plain;charset=utf-8", draftOutput(parts));
+    if (copyableText) downloadFile("mongol-text.txt", "text/plain;charset=utf-8", copyableText);
 });
 
 function updateTrialControls() {
@@ -183,7 +220,7 @@ trialFinish.addEventListener("click", () => {
     if (!trial || !activationReady(parts)) return;
     const text = draftOutput(parts);
     const record = {
-        version: "4",
+        version: "5",
         task: trial.task,
         tool: trial.tool,
         elapsedMs: Math.round(performance.now() - trial.start),
