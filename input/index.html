@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mongol AI · 连续输入试验</title>
     <link rel="stylesheet" href="../core/mongolian_layout_engine.css">
-    <link rel="stylesheet" href="pilot.css">
-    <script type="module" src="pilot.mjs?v=1"></script>
+    <link rel="stylesheet" href="pilot.css?v=2">
+    <script type="module" src="pilot.mjs?v=2"></script>
 </head>
 <body>
     <main>
@@ -15,20 +15,45 @@
         <p>用普通键盘连续输入，空格分词。遇到待选词可以直接修改拼写、选词，或粘贴传统蒙古文。</p>
         <div class="workspace">
             <section>
+                <label for="mode">输入方式</label>
+                <select id="mode">
+                    <option value="latin">拉丁键入转蒙古文</option>
+                    <option value="literal">原文输入（系统输入法、专名与混排）</option>
+                </select>
                 <label for="draft">输入草稿</label>
-                <textarea id="draft" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="practice" placeholder="sain baina uu"></textarea>
+                <textarea id="draft" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="practice keyboard-help" placeholder="sain baina uu"></textarea>
                 <p id="practice">试打 <code>sain baina uu</code>，或用 <code>qana</code> 练习选词。</p>
-                <div id="choices" aria-label="待处理的词"></div>
+                <p id="keyboard-help">按 Tab 到待处理词，用 Enter 选择或返回修改。也可以用 Ctrl + Enter（Mac 用 ⌘ + Enter）直接跳到第一个待处理词或输出。</p>
+                <div id="choices"></div>
                 <button type="button" id="undo" disabled>撤销选词</button>
             </section>
             <section>
                 <h2>竖排预览</h2>
-                <div class="preview-frame"><div id="preview" data-mongol-vertical lang="mn-Mong"></div></div>
+                <div class="preview-frame" aria-hidden="true"><div id="preview" data-mongol-vertical lang="mn-Mong"></div></div>
                 <p id="status" role="status">等待输入</p>
                 <p class="note">试验词表覆盖有限。预览使用浏览器与项目字体，可在字形实验室检查特殊变体。</p>
+                <label for="output">可读原文</label>
+                <textarea id="output" rows="3" lang="mn-Mong" readonly aria-describedby="output-help"></textarea>
+                <p id="output-help" class="note">可直接选取文字。网页复制受限时，也可以下载 UTF-8 文本。</p>
                 <button type="button" id="copy" disabled>复制蒙古文</button>
+                <button type="button" id="download" disabled>下载文本</button>
             </section>
         </div>
+        <details id="trial">
+            <summary>参加真人对照测试</summary>
+            <p>按主持人给出的题号完成任务。页面只在你开始计时后记录耗时和选词次数，结果下载到本机。请通过主持人给你的方式交回文件。</p>
+            <label for="task-id">题号</label>
+            <input id="task-id" maxlength="32" autocomplete="off">
+            <label for="trial-tool">本轮输入工具</label>
+            <select id="trial-tool"><option value="web">本页拉丁键入</option><option value="onon-mn">系统 Onon MN</option></select>
+            <div class="trial-actions">
+                <button type="button" id="trial-start">开始计时</button>
+                <button type="button" id="trial-finish" disabled>结束并下载记录</button>
+                <button type="button" id="trial-cancel" disabled>取消计时</button>
+            </div>
+            <label><input type="checkbox" id="trial-include-text">在记录中包含最终文本，供主持人核对</label>
+            <p id="trial-status" role="status"></p>
+        </details>
         <noscript>请启用 JavaScript 后试打。</noscript>
     </main>
 </body>

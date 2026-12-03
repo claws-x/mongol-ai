@@ -21,7 +21,8 @@ const entries = [
 
 const inputParts = /\p{Script=Latin}[\p{Script=Latin}\p{M}]*(?:-\p{Script=Latin}[\p{Script=Latin}\p{M}]*)*|[^\p{Script=Latin}]+/gu;
 
-export function decodeDraft(raw) {
+export function decodeDraft(raw, { literal = false } = {}) {
+    if (literal) return [{ input: raw, start: 0, end: raw.length, text: raw, status: "literal", candidates: [] }];
     // Keep source offsets in UTF-16 so editing uses the same offsets as textarea.
     return Array.from(raw.matchAll(inputParts), (match) => {
         const input = match[0];

@@ -1,13 +1,45 @@
-import { decodeDraft, draftOutput, replaceDraftPart } from "../core/continuous_input.mjs?v=1";
+import { decodeDraft, draftOutput, replaceDraftPart } from "../core/continuous_input.mjs?v=2";
 
 const draft = document.querySelector("#draft");
 const preview = document.querySelector("#preview");
+const outputField = document.querySelector("#output");
+const mode = document.querySelector("#mode");
 const choices = document.querySelector("#choices");
 const status = document.querySelector("#status");
 const copy = document.querySelector("#copy");
 const undo = document.querySelector("#undo");
+const download = document.querySelector("#download");
+const taskId = document.querySelector("#task-id");
+const trialTool = document.querySelector("#trial-tool");
+const trialStart = document.querySelector("#trial-start");
+const trialFinish = document.querySelector("#trial-finish");
+const trialCancel = document.querySelector("#trial-cancel");
+const trialStatus = document.querySelector("#trial-status");
+const includeText = document.querySelector("#trial-include-text");
 let composing = false;
 let selectionHistory = [];
+let trial = null;
+
+function currentParts() {
+    return decodeDraft(draft.value, { literal: mode.value === "literal" });
+}
+
+function announce(message) {
+    if (status.textContent !== message) status.textContent = message;
+}
+
+function activationReady(parts) {
+    return !composing && pending(parts).length === 0 && Boolean(draftOutput(parts).trim());
+}
+
+function downloadFile(name, mime, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function pending(parts) {
     return parts.filter((part) => part.status === "unknown" || part.status === "ambiguous");
@@ -17,26 +49,32 @@ function selectCandidate(part, candidate) {
     const raw = draft.value;
     const after = replaceDraftPart(raw, part, candidate.text);
     selectionHistory.push({ raw, after, start: part.start, end: part.end });
+    if (trial) trial.selections += 1;
     draft.value = after;
     draft.focus();
     const caret = part.start + candidate.text.length;
     draft.setSelectionRange(caret, caret);
     render();
+    announce(`已选择 ${candidate.gloss}。${status.textContent}`);
 }
 
 function render() {
-    const parts = decodeDraft(draft.value);
+    const parts = currentParts();
     const unresolved = pending(parts);
     const output = draftOutput(parts);
     preview.textContent = output;
-    copy.disabled = composing || !output.trim() || unresolved.length > 0;
+    if (outputField.value !== output) outputField.value = output;
+    copy.disabled = download.disabled = !activationReady(parts);
+    trialFinish.disabled = !trial || !activationReady(parts);
     undo.disabled = composing || selectionHistory.at(-1)?.after !== draft.value;
-    status.textContent = unresolved.length
+    announce(unresolved.length
         ? `${unresolved.length} 个词待处理。草稿中保留了原拼写。`
-        : output.trim() ? "可以复制蒙古文" : "等待输入";
+        : output.trim() ? "可以复制或下载原文" : "等待输入");
     choices.replaceChildren(...unresolved.map((part) => {
-        const group = document.createElement("div");
+        const group = document.createElement("fieldset");
         group.className = "choice";
+        const legend = document.createElement("legend");
+        legend.textContent = `${part.input} · ${part.status === "ambiguous" ? "需要选词" : "词表未收录"}`;
         const edit = document.createElement("button");
         edit.type = "button";
         edit.textContent = `修改 ${part.input}`;
@@ -44,10 +82,11 @@ function render() {
             draft.focus();
             draft.setSelectionRange(part.start, part.end);
         });
-        group.append(edit);
+        group.append(legend, edit);
         for (const candidate of part.candidates) {
             const button = document.createElement("button");
             button.type = "button";
+            button.setAttribute("aria-label", `${candidate.gloss}（${part.input}）`);
             const glyph = document.createElement("span");
             glyph.lang = "mn-Mong";
             glyph.setAttribute("data-mongol-vertical", "");
@@ -63,7 +102,7 @@ function render() {
 draft.addEventListener("compositionstart", () => {
     composing = true;
     choices.replaceChildren();
-    copy.disabled = true;
+    copy.disabled = download.disabled = trialFinish.disabled = true;
     undo.disabled = true;
 });
 draft.addEventListener("compositionend", () => {
@@ -72,24 +111,89 @@ draft.addEventListener("compositionend", () => {
 });
 draft.addEventListener("input", (event) => {
     selectionHistory = [];
+    if (trial && trial.firstInput === null) trial.firstInput = performance.now();
     if (!composing && !event.isComposing) render();
 });
+draft.addEventListener("keydown", (event) => {
+    if (composing || event.isComposing || event.key !== "Enter" || (!event.ctrlKey && !event.metaKey)) return;
+    event.preventDefault();
+    (choices.querySelector("button") || outputField).focus();
+});
+mode.addEventListener("change", render);
 undo.addEventListener("click", () => {
     const last = selectionHistory.pop();
-    if (!last || last.after !== draft.value) return;
+    if (composing || !last || last.after !== draft.value) return;
+    if (trial) trial.undos += 1;
     draft.value = last.raw;
     draft.focus();
     draft.setSelectionRange(last.start, last.end);
     render();
 });
 copy.addEventListener("click", async () => {
-    const parts = decodeDraft(draft.value);
-    if (composing || pending(parts).length) return;
+    const parts = currentParts();
+    if (!activationReady(parts)) return;
     try {
         await navigator.clipboard.writeText(draftOutput(parts));
-        status.textContent = "已复制蒙古文原文";
+        announce("已复制原文");
     } catch {
-        status.textContent = "浏览器未允许复制，可选中预览文字后手动复制。";
+        outputField.focus();
+        outputField.select();
+        announce("已选中可读原文，可用系统快捷键复制，或下载文本。");
     }
+});
+download.addEventListener("click", () => {
+    const parts = currentParts();
+    if (activationReady(parts)) downloadFile("mongol-text.txt", "text/plain;charset=utf-8", draftOutput(parts));
+});
+
+function updateTrialControls() {
+    trialStart.disabled = taskId.disabled = trialTool.disabled = mode.disabled = Boolean(trial);
+    trialCancel.disabled = !trial;
+    render();
+}
+
+trialStart.addEventListener("click", () => {
+    if (composing || trial) return;
+    const task = taskId.value.trim();
+    if (!/^[a-z0-9_-]{1,32}$/i.test(task)) {
+        trialStatus.textContent = "请填主持人给出的题号，只用英文字母、数字、短横线或下划线。";
+        taskId.focus();
+        return;
+    }
+    const tool = trialTool.value;
+    mode.value = tool === "onon-mn" ? "literal" : "latin";
+    trial = { task, tool, start: performance.now(), firstInput: null, selections: 0, undos: 0 };
+    updateTrialControls();
+    trialStatus.textContent = "计时已开始。";
+    draft.focus();
+});
+
+trialCancel.addEventListener("click", () => {
+    trial = null;
+    updateTrialControls();
+    trialStatus.textContent = "已取消计时。";
+    trialStart.focus();
+});
+
+trialFinish.addEventListener("click", () => {
+    const parts = currentParts();
+    if (!trial || !activationReady(parts)) return;
+    const text = draftOutput(parts);
+    const record = {
+        version: "2",
+        task: trial.task,
+        tool: trial.tool,
+        elapsedMs: Math.round(performance.now() - trial.start),
+        firstInputMs: trial.firstInput === null ? null : Math.round(trial.firstInput - trial.start),
+        candidateSelections: trial.tool === "web" ? trial.selections : null,
+        selectionUndos: trial.tool === "web" ? trial.undos : null,
+        outputCodePointCount: [...text].length,
+        ...(includeText.checked ? { text } : {}),
+    };
+    downloadFile(`mongol-trial-${trial.task}.json`, "application/json;charset=utf-8", JSON.stringify(record, null, 2));
+    trial = null;
+    updateTrialControls();
+    trialStatus.textContent = "已生成本轮记录，可以从浏览器下载列表找到文件。";
+    trialStart.focus();
 });
 render();

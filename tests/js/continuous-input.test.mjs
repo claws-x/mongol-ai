@@ -23,3 +23,8 @@ test("unknown names and exact pasted code points survive without speculative con
     assert.equal(parts[0].status, "unknown");
     assert.equal(draftOutput(parts), raw);
 });
+
+test("raw input mode preserves mixed Latin, Mongolian, whitespace and controls without conversion", () => {
+    const raw = "sain  ABC\nᠠ\u180C\u202Fᠤ\u200D\u200C";
+    assert.equal(draftOutput(decodeDraft(raw, { literal: true })), raw);
+});
