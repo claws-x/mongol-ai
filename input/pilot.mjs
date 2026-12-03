@@ -1,4 +1,4 @@
-import { decodeDraft, draftOutput, inputLexiconStats, replaceDraftPart } from "../core/continuous_input.mjs?v=3";
+import { decodeDraft, draftOutput, inputLexiconStats, replaceDraftPart } from "../core/continuous_input.mjs?v=4";
 
 const draft = document.querySelector("#draft");
 const preview = document.querySelector("#preview");
@@ -19,7 +19,7 @@ const includeText = document.querySelector("#trial-include-text");
 let composing = false;
 let selectionHistory = [];
 let trial = null;
-document.querySelector("#lexicon-count").textContent = `试验词库包含 ${inputLexiconStats.outputForms} 个可达词形。`;
+document.querySelector("#lexicon-count").textContent = `可输入 ${inputLexiconStats.outputForms.toLocaleString("zh-CN")} 个词形，其中 ${inputLexiconStats.corpusForms.toLocaleString("zh-CN")} 个来自公开语料。`;
 
 function currentParts() {
     return decodeDraft(draft.value, { literal: mode.value === "literal" });
@@ -183,7 +183,7 @@ trialFinish.addEventListener("click", () => {
     if (!trial || !activationReady(parts)) return;
     const text = draftOutput(parts);
     const record = {
-        version: "3",
+        version: "4",
         task: trial.task,
         tool: trial.tool,
         elapsedMs: Math.round(performance.now() - trial.start),

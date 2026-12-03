@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { decodeDraft, draftOutput, inputLexiconStats, replaceDraftPart } from "../../core/continuous_input.mjs";
+import common from "../../data/input/common-10000.mjs";
 
 test("continuous typing keeps spacing and resolves common aliases with lexical MVS", () => {
     const raw = "sain  bain-a uu?\nmongol bichig";
@@ -51,4 +52,15 @@ test("sentence context ranks a meaning without silently choosing it", () => {
     assert.equal(word.status, "ambiguous");
     assert.equal(word.text, "qana");
     assert.equal(decodeDraft("ger. qana").at(-1).candidates[0].text, "ᠬᠠᠨᠠ");
+});
+
+test("10,000 distinct corpus wordforms are all reachable from the input decoder", () => {
+    assert.equal(inputLexiconStats.corpusForms, 10_000);
+    assert.equal(inputLexiconStats.outputForms, 10_236);
+    assert.equal(new Set(common.map(([text]) => text)).size, 10_000);
+    for (const [text, [key], frequency] of common) {
+        assert.ok(frequency > 0);
+        const [part] = decodeDraft(key);
+        assert.ok(part.text === text || part.candidates.some((candidate) => candidate.text === text), key);
+    }
 });

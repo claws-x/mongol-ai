@@ -1,0 +1,83 @@
+{
+  "source": "https://huggingface.co/datasets/CMLI-NLP/Mongolian-pretrain-dataset",
+  "revision": "7c2eca2414f4b39c02af0affd173ce856563c870",
+  "license": "CC-BY-4.0",
+  "sampledLines": 3611,
+  "observedForms": 62904,
+  "rows": 10000,
+  "smallestLineFrequency": 14,
+  "samples": [
+    {
+      "start": 1000000,
+      "end": 4999999,
+      "sha256": "58311b31b848f393bbbe1814cb1a0127baf0ff2be56d87e71fe0fe63d8c790fc",
+      "lines": 295
+    },
+    {
+      "start": 1001000000,
+      "end": 1004999999,
+      "sha256": "5f690b9899fb5a746df55f89a267e2808f724b4c2878009b54b90ee68605efbb",
+      "lines": 295
+    },
+    {
+      "start": 2001000000,
+      "end": 2004999999,
+      "sha256": "ba6a863cc1d88c735e09956a65961a7a278a77854f0e99f2afd60b412d2341d1",
+      "lines": 292
+    },
+    {
+      "start": 3001000000,
+      "end": 3004999999,
+      "sha256": "c4b4bc2b3d5da9b854c2bebccf7cfdeaaac38c999c752dfc16ca1d639bdd6d5e",
+      "lines": 275
+    },
+    {
+      "start": 4001000000,
+      "end": 4004999999,
+      "sha256": "1fe68b2e716dd39130f2ecc7cfcb26db7998acc74cc644844881a431e1b78428",
+      "lines": 316
+    },
+    {
+      "start": 5001000000,
+      "end": 5004999999,
+      "sha256": "4fb4a94cbf131e23b3c8b37cc6821037c644bc7b95b11343e1127548f2ec9558",
+      "lines": 318
+    },
+    {
+      "start": 6001000000,
+      "end": 6004999999,
+      "sha256": "960a3a8f526415640d27ac760cf0b73d70b97ca49c63f9123395a8b0cc3bfa1d",
+      "lines": 286
+    },
+    {
+      "start": 7001000000,
+      "end": 7004999999,
+      "sha256": "6b333cd29d94b2ac3c0cb8fbf50f0ed52a1f71cb3f2c5c4ae98aac24582ca6ee",
+      "lines": 309
+    },
+    {
+      "start": 8001000000,
+      "end": 8004999999,
+      "sha256": "e48c9132c95c2cddb14bdaf0d4d7fc8b57dedb99595c35c731bd7379679b3416",
+      "lines": 252
+    },
+    {
+      "start": 9001000000,
+      "end": 9004999999,
+      "sha256": "af6fbbcd6b529da87b85a3fd31feeff9985da35c1b583207130f044f779f0630",
+      "lines": 331
+    },
+    {
+      "start": 10001000000,
+      "end": 10004999999,
+      "sha256": "19f946a8c9319d44eea7a950a686032754d6a17f7c89d1490d6d124a681cced2",
+      "lines": 323
+    },
+    {
+      "start": 11001000000,
+      "end": 11004999999,
+      "sha256": "9813f87f5ddc6399a20fce1ce166c5f721e84321d2013de2aef4b4d81275dba3",
+      "lines": 319
+    }
+  ]
+}

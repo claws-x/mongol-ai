@@ -1,4 +1,5 @@
 import curated from "../data/input/gege-curated.mjs?v=3";
+import common from "../data/input/common-10000.mjs?v=4";
 
 // Seed spellings come from the repository's Python prototype. The qana pair
 // comes from Unicode 17, chapter 13, figure 13-10. This is a pilot lexicon.
@@ -39,13 +40,48 @@ for (const [classical, text, gloss] of curated) {
         }
     }
 }
+const baseAliases = new Set(exactIndex.keys());
+const baseForms = new Set([...exactIndex.values()].flat().map(({ text }) => text));
+export const hasBaseAlias = (alias) => baseAliases.has(alias);
+export const hasBaseForm = (text) => baseForms.has(text);
+
+for (const [text, keys, frequency] of common) {
+    for (const key of keys) {
+        if (!hasBaseAlias(key)) addAlias(key, { text, gloss: key, glossLang: "en", source: "corpus-frequency", frequency });
+    }
+}
+
 const aliases = [...exactIndex.keys()].sort();
 const maxAliasLength = Math.max(...aliases.map((alias) => alias.length));
 export const inputLexiconStats = Object.freeze({
     upstreamRows: curated.length,
+    corpusForms: common.length,
     aliases: aliases.length,
     outputForms: new Set([...exactIndex.values()].flat().map(({ text }) => text)).size,
 });
+
+function prefixCandidates(key) {
+    let start = 0;
+    let end = aliases.length;
+    while (start < end) {
+        const middle = Math.floor((start + end) / 2);
+        if (aliases[middle] < key) start = middle + 1;
+        else end = middle;
+    }
+    const results = [];
+    const seen = new Set();
+    for (let index = start; aliases[index]?.startsWith(key); index += 1) {
+        for (const entry of exactIndex.get(aliases[index])) {
+            if (seen.has(entry.text)) continue;
+            seen.add(entry.text);
+            const slot = results.findIndex((item) => (item.frequency ?? Infinity) < (entry.frequency ?? Infinity));
+            if (slot !== -1) results.splice(slot, 0, entry);
+            else if (results.length < 4) results.push(entry);
+            if (results.length > 4) results.pop();
+        }
+    }
+    return results;
+}
 
 const inputParts = /[\p{Script=Latin}γΓ][\p{Script=Latin}\p{M}γΓ]*(?:-[\p{Script=Latin}γΓ][\p{Script=Latin}\p{M}γΓ]*)*|[^\p{Script=Latin}γΓ]+/gu;
 
@@ -88,8 +124,7 @@ export function decodeDraft(raw, { literal = false } = {}) {
         if (exact.length === 1) return { ...part, status: "matched", text: exact[0].text };
         const split = exact.length ? [] : segmentationCandidates(key);
         if (split.length) return { ...part, status: "ambiguous", candidates: split };
-        const candidates = exact.length ? exact : [...new Map(aliases.filter((alias) => alias.startsWith(key))
-            .flatMap((alias) => exactIndex.get(alias)).map((entry) => [entry.text, entry])).values()].slice(0, 4);
+        const candidates = exact.length ? exact : prefixCandidates(key);
         return { ...part, status: exact.length ? "ambiguous" : "unknown", candidates };
     });
     // Narrow, explainable contextual ranking from the Unicode qana example.
